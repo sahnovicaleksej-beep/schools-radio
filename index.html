@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Школьное радио · музыкальная школа</title>
+  <style>
+    :root {
+      /* Тёмная тема (по умолчанию) */
+      --bg: #0e0e14;
+      --surface: #181822;
+      --surface-2: #20202c;
+      --border: #2b2b3a;
+      --text: #ececf2;
+      --text-dim: #9a9ab0;
+      --primary: #7c6cf0;
+      --primary-hover: #6a59e0;
+      --success: #3ecf8e;
+      --danger: #ef5b6b;
+      --warning: #e8b94a;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="light"] {
+      /* Светлая тема */
+      --bg: #f4f4f9;
+      --surface: #ffffff;
+      --surface-2: #f0f0f5;
+      --border: #dcdce6;
+      --text: #1a1a24;
+      --text-dim: #6b6b80;
+      --primary: #6b5ce7;
+      --primary-hover: #5a4bd4;
+      --success: #2ea870;
+      --danger: #d9485a;
+      --warning: #d4a020;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 60px;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.3s, color 0.3s;
+    }
+    .app { max-width: 920px; margin: 0 auto; }
+
+    /* ---------- Шапка ---------- */
+    .hero {
+      text-align: center;
+      padding: 32px 16px 28px;
+      position: relative;
+    }
+    .hero .logo {
+      font-size: 2.4rem;
+      display: inline-block;
+      filter: drop-shadow(0 6px 20px rgba(124,108,240,0.5));
+    }
+    .hero h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-top: 8px;
+      background: linear-gradient(90deg, var(--text), var(--primary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p { color: var(--text-dim); font-size: 0.95rem; margin-top: 6px; }
+
+    /* Кнопка темы */
+    .theme-toggle {
+      position: absolute;
+      top: 32px;
+      right: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .theme-toggle:hover { background: var(--surface-2); transform: scale(1.05); }
+
+    /* ---------- Карточки ---------- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px -18px rgba(0,0,0,0.4);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h2 .icon { font-size: 1.1rem; }
+    .card p.hint { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 14px; line-height: 1.5; }
+
+    /* ---------- Формы ---------- */
+    label { display: block; font-size: 0.82rem; color: var(--text-dim); margin: 14px 0 6px; font-weight: 500; }
+    label:first-of-type { margin-top: 0; }
+    input, textarea, button, select { font-family: inherit; font-size: 0.95rem; }
+    input[type="text"], input[type="email"], input[type="password"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+    }
+    input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.7; }
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124,108,240,0.18);
+    }
+    textarea { resize: vertical; min-height: 64px; }
+
+    /* ---------- Кнопки ---------- */
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    button.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.ghost:hover { background: var(--border); }
+    button.success { background: var(--success); color: #fff; }
+    button.success:hover { opacity: 0.9; }
+    button.danger { background: var(--danger); }
+    button.danger:hover { opacity: 0.9; }
+    button.small { padding: 7px 14px; font-size: 0.85rem; border-radius: 8px; }
+    button.block { width: 100%; }
+
+    /* ---------- Поля с иконкой ---------- */
+    .field { position: relative; }
+    .field .field-icon {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem; opacity: 0.6; pointer-events: none;
+    }
+    .field input { padding-left: 38px; }
+
+    /* ---------- Переключатель вход/регистрация ---------- */
+    .auth-switch {
+      display: flex;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .auth-switch button {
+      flex: 1;
+      background: transparent;
+      color: var(--text-dim);
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+    .auth-switch button.active { background: var(--primary); color: #fff; }
+    .auth-switch button:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.04); }
+
+    /* ---------- Сетка из двух колонок ---------- */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* ---------- Профиль ---------- */
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #b06cf0);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1.1rem; color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px -4px rgba(124,108,240,0.6);
+    }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-info .name { font-weight: 600; font-size: 0.98rem; }
+    .profile-info .email { font-size: 0.8rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---------- Вкладки ---------- */
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 18px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .tabs button {
+      flex: 1 1 auto;
+      background: transparent;
+      color: var(--text-dim);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-width: 120px;
+    }
+    .tabs button:hover:not(.active) { background: rgba(128,128,128,0.1); color: var(--text); }
+    .tabs button.active { background: var(--primary); color: #fff; }
+
+    /* ---------- Список треков ---------- */
+    .track-list { display: flex; flex-direction: column; gap: 2px; }
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      transition: background 0.15s;
+    }
+    .track-item:hover { background: rgba(128,128,128,0.05); }
+    .track-cover {
+      width: 52px; height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+    .track-info { flex: 1; min-width: 0; }
+    .track-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+    .track-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .audio-player { width: 100%; margin-top: 10px; border-radius: 10px; height: 36px; }
+
+    /* ---------- Пустые состояния ---------- */
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-dim);
+    }
+    .empty-state .big-icon { font-size: 2.6rem; display: block; margin-bottom: 10px; opacity: 0.7; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ---------- Бейджи ---------- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text-dim);
+    }
+    .badge.admin { background: rgba(124,108,240,0.18); color: var(--primary); }
+    .badge.pending { background: rgba(232,185,74,0.15); color: var(--warning); }
+    .badge.approved { background: rgba(62,207,142,0.15); color: var(--success); }
+
+    /* ---------- Сообщения ---------- */
+    .msg {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin: 10px 0;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeIn 0.2s ease;
+    }
+    .msg.error { background: rgba(239,91,107,0.12); color: var(--danger); border: 1px solid rgba(239,91,107,0.25); }
+    .msg.success { background: rgba(62,207,142,0.12); color: var(--success); border: 1px solid rgba(62,207,142,0.25); }
+    .msg.info { background: rgba(124,108,240,0.12); color: var(--primary); border: 1px solid rgba(124,108,240,0.25); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- Прогресс ---------- */
+    .progress-bar {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #b06cf0);
+      width: 0%;
+      transition: width 0.25s ease;
+      border-radius: 4px;
+    }
+
+    /* ---------- Загрузка файла ---------- */
+    .file-drop {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: var(--surface-2);
+    }
+    .file-drop:hover { border-color: var(--primary); background: rgba(124,108,240,0.06); }
+    .file-drop input[type="file"] { display: none; }
+    .file-drop .file-icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+    .file-drop .file-label { font-size: 0.88rem; color: var(--text-dim); }
+    .file-drop .file-name { font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-top: 6px; word-break: break-all; }
+
+    .hidden { display: none !important; }
+
+    /* ---------- Мобильная адаптация ---------- */
+    @media (max-width: 560px) {
+      body { padding: 14px 12px 40px; }
+      .card { padding: 18px; border-radius: 14px; }
+      .hero h1 { font-size: 1.55rem; }
+      .hero { padding: 20px 8px 18px; }
+      .profile-bar { padding: 12px 14px; }
+      .track-item { padding: 10px; gap: 10px; }
+      .track-cover { width: 46px; height: 46px; }
+      .tabs button { min-width: 100px; font-size: 0.82rem; padding: 9px 10px; }
+      .theme-toggle { top: 20px; right: 8px; width: 36px; height: 36px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Шапка -->
+  <div class="hero">
+    <button class="theme-toggle" id="themeToggle" title="Сменить тему">🌙</button>
+    <span class="logo">🎵</span>
+    <h1>Школьное радио</h1>
+    <p>Музыкальная школа · онлайн-плейлист</p>
+  </div>
+
+  <!-- Глобальные сообщения -->
+  <div id="globalMsg"></div>
+
+  <!-- ===== ЭКРАН АУТЕНТИФИКАЦИИ ===== -->
+  <div id="authSection" class="card">
+    <div class="auth-switch">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+
+    <!-- Вход -->
+    <div id="loginForm">
+      <label>Email</label>
+      <div class="field">
+        <span class="field-icon">✉️</span>
+        <input type="email" id="loginEmail" placeholder="user@school.ru" autocomplete="email">
+      </div>
+      <label>Пароль</label>
+      <div class="field">
+        <span class="field-icon">🔒</span>
+        <input type="password" id="loginPassword" placeholder="Ваш пароль" autocomplete="current-password">
+      </div>
+      <button id="loginBtn" class="block" style="margin-top:18px;">Войти</button>
+      <p class="hint" style="text-align:center; margin-top:14px;">
+        Нет аккаунта? <a href="#" id="toRegisterLink" style="color:var(--primary); text-decoration:none; font-weight:600;">Зарегистрируйтесь</a>
+      </p>
+    </div>
+
+    <!-- Регистрация -->
+    <div id="registerForm" class="hidden">
+      <div class="grid-2">
+        <div>
+          <label>Имя</label>
+          <div class="field">
+            <span class="field-icon">👤</span>
+            <input type="text" id="regName" placeholder="Иван Иванов" autocomplete="name">
+          </div>
+        </div>
+        <div>
+          <label>Email</label>
+          <div class="field">
+            <span class="field-icon">✉️</span>
+            <input type="email" id="regEmail" placeholder="user@school.ru" autocomplete="email">
+          </div>
+        </div>
+      </div>
+      <label>Пароль</label>
+      <div class="field">
+        <span class="field-icon">🔒</span>
+        <input type="password" id="regPassword" placeholder="Минимум 4 символа" autocomplete="new-password">
+      </div>
+      <label>Повторите пароль</label>
+      <div class="field">
+        <span class="field-icon">🔒</span>
+        <input type="password" id="regPassword2" placeholder="Повторите пароль" autocomplete="new-password">
+      </div>
+      <button id="registerBtn" class="block" style="margin-top:18px;">Создать аккаунт</button>
+      <p class="hint" style="text-align:center; margin-top:14px;">
+        Уже есть аккаунт? <a href="#" id="toLoginLink" style="color:var(--primary); text-decoration:none; font-weight:600;">Войдите</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== ОСНОВНОЙ ЭКРАН ===== -->
+  <div id="mainSection" class="hidden">
+
+    <!-- Профиль -->
+    <div class="profile-bar">
+      <div class="avatar" id="avatar">?</div>
+      <div class="profile-info">
+        <div class="name" id="profileName">—</div>
+        <div class="email" id="profileEmail">—</div>
+      </div>
+      <div id="profileBadge"></div>
+      <button id="logoutBtn" class="ghost small">Выйти</button>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="tabs">
+      <button data-tab="radio" class="active">📻 Радио</button>
+      <button data-tab="upload">📤 Поделиться</button>
+      <button data-tab="admin" id="adminTabBtn" class="hidden">🛡️ Админ</button>
+    </div>
+
+    <!-- Вкладка: Радио -->
+    <div id="tab-radio" class="tab-content">
+      <div class="card">
+        <h2><span class="icon">🎧</span> Сейчас в эфире</h2>
+        <div id="radioList" class="track-list"></div>
+      </div>
+    </div>
+
+    <!-- Вкладка: Загрузка -->
+    <div id="tab-upload" class="tab-content hidden">
+      <div class="card">
+        <h2><span class="icon">📤</span> Поделиться музыкой</h2>
+        <p class="hint">
+          Трек и обложка будут разбиты на части и сохранены в базу как текстовые фрагменты.
+          После загрузки трек уйдёт на модерацию администрации.
+        </p>
+
+        <label>Название трека *</label>
+        <input type="text" id="trackTitle" placeholder="Например, Вальс до мажор" maxlength="120">
+
+        <label>Автор(ы) *</label>
+        <input type="text" id="trackAuthors" placeholder="Иванов, Петрова" maxlength="200">
+
+        <label>Соавторы (email аккаунтов, через запятую)</label>
+        <input type="text" id="trackCoauthors" placeholder="coauthor1@school.ru, coauthor2@school.ru">
+
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label>Обложка трека</label>
+            <label class="file-drop" for="coverFile">
+              <span class="file-icon">🖼️</span>
+              <span class="file-label">Нажмите, чтобы выбрать изображение</span>
+              <div class="file-name" id="coverFileName"></div>
+              <input type="file" id="coverFile" accept="image/*">
+            </label>
+          </div>
+          <div>
+            <label>Аудиофайл (.mp3) *</label>
+            <label class="file-drop" for="audioFile">
+              <span class="file-icon">🎵</span>
+              <span class="file-label">Нажмите, чтобы выбрать .mp3</span>
+              <div class="file-name" id="audioFileName"></div>
+              <input type="file" id="audioFile" accept="audio/mpeg,audio/mp3,.mp3">
+            </label>
+          </div>
+        </div>
+
+        <div class="progress-bar" id="uploadProgressWrap" style="display:none;">
+          <div class="fill" id="uploadProgressFill"></div>
+        </div>
+        <div id="uploadStatus" class="hint" style="margin-top:12px;"></div>
+
+        <button id="uploadBtn" class="block" style="margin-top:6px;">🚀 Загрузить и отправить на модерацию</button>
+      </div>
+    </div>
+
+    <!-- Вкладка: Админ -->
+    <div id="tab-admin" class="tab-content hidden">
+      <div class="card">
+        <h2><span class="icon">⏳</span> На модерации</h2>
+        <p class="hint">
+          Треки со статусом <span class="badge pending">ожидает</span> ждут проверки.
+          После одобрения они появятся в открытом плейлисте.
+        </p>
+        <div id="pendingList" class="track-list"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">✅</span> Одобренные треки</h2>
+        <div id="approvedList" class="track-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  // ============================================================
+  // Firebase Realtime Database — REST
+  // ============================================================
+  const DB_BASE = 'https://test-f9e93-default-rtdb.firebaseio.com';
+
+  async function dbGet(path) {
+    const res = await fetch(`${DB_BASE}${path}.json`);
+    if (!res.ok) throw new Error(`GET ${path} → ${res.status}`);
+    return res.json();
+  }
+  async function dbPut(path, data) {
+    const res = await fetch(`${DB_BASE}${path}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(`PUT ${path} → ${res.status}`);
+    return res.json();
+  }
+  async function dbPatch(path, data) {
+    const res = await fetch(`${DB_BASE}${path}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(`PATCH ${path} → ${res.status}`);
+    return res.json();
+  }
+  async function dbDelete(path) {
+    const res = await fetch(`${DB_BASE}${path}.json`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(`DELETE ${path} → ${res.status}`);
+    return true;
+  }
+
+  // ============================================================
+  // Состояние
+  // ============================================================
+  let currentUser = null; // { email, name, isAdmin }
+
+  // ============================================================
+  // Утилиты
+  // ============================================================
+  function showMsg(text, type = 'info', containerId = 'globalMsg', autoHide = true) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const icons = { error: '⚠️', success: '✅', info: 'ℹ️' };
+    el.innerHTML = `<div class="msg ${type}"><span>${icons[type] || ''}</span><span>${escapeHtml(text)}</span></div>`;
+    if (autoHide && type !== 'error') {
+      setTimeout(() => {
+        if (el.innerHTML.includes(escapeHtml(text))) el.innerHTML = '';
+      }, 5000);
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function emailToKey(email) {
+    return email.replace(/\./g, ',');
+  }
+
+  function initials(name, email) {
+    const src = (name && name.trim()) || email || '?';
+    const parts = src.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return src.slice(0, 2).toUpperCase();
+  }
+
+  function fileToChunks(file, chunkSizeBytes = 64 * 1024) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(',')[1];
+        const total = Math.ceil(base64.length / chunkSizeBytes);
+        const chunks = [];
+        for (let i = 0; i < total; i++) {
+          chunks.push({
+            index: i,
+            total,
+            data: base64.slice(i * chunkSizeBytes, (i + 1) * chunkSizeBytes),
+          });
+        }
+        resolve(chunks);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function chunksToBase64(chunks) {
+    return chunks.join('');
+  }
+
+  // ИСПРАВЛЕНИЕ: Более надежное создание Blob из Base64
+  function base64ToBlobUrl(base64, mime = 'audio/mpeg') {
+    try {
+      const byteChars = atob(base64);
+      const byteNums = new Uint8Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) {
+        byteNums[i] = byteChars.charCodeAt(i);
+      }
+      const blob = new Blob([byteNums], { type: mime });
+      return URL.createObjectURL(blob);
+    } catch (e) {
+      console.error('Ошибка конвертации Base64 в Blob:', e);
+      throw new Error('Файл поврежден или имеет неверный формат');
+    }
+  }
+
+  // ============================================================
+  // СОХРАНЕНИЕ СЕССИИ И ТЕМЫ
+  // ============================================================
+  function saveSession(user) {
+    localStorage.setItem('schoolRadioUser', JSON.stringify(user));
+  }
+  function clearSession() {
+    localStorage.removeItem('schoolRadioUser');
+  }
+  function restoreSession() {
+    const saved = localStorage.getItem('schoolRadioUser');
+    if (saved) {
+      try {
+        const user = JSON.parse(saved);
+        if (user && user.email) {
+          currentUser = user;
+          enterApp();
+          return true;
+        }
+      } catch (e) {
+        console.error('Ошибка восстановления сессии', e);
+        clearSession();
+      }
+    }
+    return false;
+  }
+
+  function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
+  }
+  function toggleTheme() {
+    const root = document.documentElement;
+    const current = root.getAttribute('data-theme') || 'dark';
+    const next = current === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    updateThemeIcon(next);
+  }
+  function updateThemeIcon(theme) {
+    const btn = document.getElementById('themeToggle');
+    if (btn) btn.textContent = theme === 'light' ? '☀️' : '🌙';
+  }
+
+  // ============================================================
+  // Аутентификация: регистрация
+  // ============================================================
+  async function register() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('regPassword').value;
+    const pass2 = document.getElementById('regPassword2').value;
+
+    if (!email) { showMsg('Введите email', 'error'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('Некорректный email', 'error'); return; }
+    if (pass.length < 4) { showMsg('Пароль должен быть не короче 4 символов', 'error'); return; }
+    if (pass !== pass2) { showMsg('Пароли не совпадают', 'error'); return; }
+
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true;
+    btn.textContent = 'Создаём аккаунт...';
+
+    try {
+      const key = emailToKey(email);
+      const existing = await dbGet(`/accounts/${key}`);
+      if (existing) {
+        showMsg('Аккаунт с таким email уже существует', 'error');
+        return;
+      }
+
+      await dbPut(`/accounts/${key}`, {
+        email,
+        name: name || email.split('@')[0],
+        password: pass,
+        admin: 0,
+        createdAt: Date.now(),
+      });
+
+      showMsg('Аккаунт создан! Теперь войдите.', 'success');
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('regName').value = '';
+      document.getElementById('regEmail').value = '';
+      document.getElementById('regPassword').value = '';
+      document.getElementById('regPassword2').value = '';
+      switchAuthTab('login');
+
+    } catch (e) {
+      console.error(e);
+      showMsg('Ошибка регистрации: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Создать аккаунт';
+    }
+  }
+
+  // ============================================================
+  // Аутентификация: вход
+  // ============================================================
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPassword').value;
+
+    if (!email) { showMsg('Введите email', 'error'); return; }
+    if (!pass) { showMsg('Введите пароль', 'error'); return; }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Входим...';
+
+    try {
+      const key = emailToKey(email);
+      const account = await dbGet(`/accounts/${key}`);
+      if (!account) {
+        showMsg('Аккаунт не найден. Проверьте email или зарегистрируйтесь.', 'error');
+        return;
+      }
+      if (account.password !== pass) {
+        showMsg('Неверный пароль', 'error');
+        return;
+      }
+
+      const isAdmin = account.admin === 1 || account.admin === true || account.admin === '1';
+      currentUser = {
+        email,
+        name: account.name || email.split('@')[0],
+        isAdmin,
+      };
+
+      saveSession(currentUser); // Сохраняем сессию
+      enterApp();
+
+    } catch (e) {
+      console.error(e);
+      showMsg('Ошибка входа: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Войти';
+    }
+  }
+
+  function enterApp() {
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('authSection').classList.add('hidden');
+    document.getElementById('mainSection').classList.remove('hidden');
+
+    // Профиль
+    document.getElementById('avatar').textContent = initials(currentUser.name, currentUser.email);
+    document.getElementById('profileName').textContent = currentUser.name;
+    document.getElementById('profileEmail').textContent = currentUser.email;
+    document.getElementById('profileBadge').innerHTML = currentUser.isAdmin
+      ? '<span class="badge admin">🛡️ Администратор</span>'
+      : '<span class="badge">🎓 Ученик</span>';
+
+    // Админ-вкладка
+    document.getElementById('adminTabBtn').classList.toggle('hidden', !currentUser.isAdmin);
+
+    switchTab('radio');
+    loadRadio();
+    if (currentUser.isAdmin) loadAdminLists();
+  }
+
+  function logout() {
+    currentUser = null;
+    clearSession();
+    document.getElementById('mainSection').classList.add('hidden');
+    document.getElementById('authSection').classList.remove('hidden');
+    document.getElementById('radioList').innerHTML = '';
+    document.getElementById('pendingList').innerHTML = '';
+    document.getElementById('approvedList').innerHTML = '';
+    switchAuthTab('login');
+    showMsg('Вы вышли из аккаунта', 'info');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchAuthTab(which) {
+    document.getElementById('tabLogin').classList.toggle('active', which === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', which === 'register');
+    document.getElementById('loginForm').classList.toggle('hidden', which !== 'login');
+    document.getElementById('registerForm').classList.toggle('hidden', which !== 'register');
+  }
+
+  // ============================================================
+  // Радио
+  // ============================================================
+  async function loadRadio() {
+    const container = document.getElementById('radioList');
+    container.innerHTML = '<div class="empty-state"><p>Загрузка...</p></div>';
+    try {
+      const tracks = await dbGet('/tracks');
+      if (!tracks) {
+        container.innerHTML = emptyState('🎵', 'Пока нет одобренных треков. Загрузите первый!');
+        return;
+      }
+
+      const approved = Object.entries(tracks)
+        .filter(([id, t]) => (t.meta?.status === 'approved') || t.status === 'approved')
+        .map(([id, t]) => ({ id, ...(t.meta || t) }))
+        .sort((a, b) => (b.approvedAt || 0) - (a.approvedAt || 0));
+
+      if (!approved.length) {
+        container.innerHTML = emptyState('🎵', 'Пока нет одобренных треков. Загрузите первый!');
+        return;
+      }
+
+      container.innerHTML = approved.map(t => `
+        <div class="track-item" data-track-id="${t.id}">
+          <img class="track-cover" src="" alt="" data-cover-id="${t.id}">
+          <div class="track-info">
+            <div class="track-title">${escapeHtml(t.title || 'Без названия')}</div>
+            <div class="track-meta">${escapeHtml(t.authors || '')}</div>
+            <audio class="audio-player" controls preload="none" data-audio-id="${t.id}"></audio>
+          </div>
+        </div>
+      `).join('');
+
+      // Ленивая загрузка
+      for (const t of approved) {
+        if (t.coverChunksCount > 0) {
+          loadCover(t.id, t.coverChunksCount).then(url => {
+            const img = document.querySelector(`img[data-cover-id="${t.id}"]`);
+            if (img) img.src = url;
+          }).catch(() => {});
+        }
+        const audioEl = document.querySelector(`audio[data-audio-id="${t.id}"]`);
+        if (audioEl && t.audioChunksCount > 0) {
+          audioEl.addEventListener('play', async function onPlay() {
+            audioEl.removeEventListener('play', onPlay);
+            try {
+              const url = await loadAudio(t.id, t.audioChunksCount);
+              audioEl.src = url;
+              audioEl.load(); // ИСПРАВЛЕНИЕ: принудительно загружаем метаданные
+            } catch (e) {
+              showMsg('Не удалось загрузить аудио: ' + e.message, 'error');
+            }
+          }, { once: true });
+        }
+      }
+    } catch (e) {
+      console.error(e);
+      container.innerHTML = `<div class="msg error"><span>⚠️</span><span>Ошибка загрузки: ${escapeHtml(e.message)}</span></div>`;
+    }
+  }
+
+  function emptyState(icon, text) {
+    return `<div class="empty-state"><span class="big-icon">${icon}</span><p>${escapeHtml(text)}</p></div>`;
+  }
+
+  async function loadCover(trackId, totalChunks) {
+    const parts = [];
+    for (let i = 0; i < totalChunks; i++) {
+      const chunk = await dbGet(`/tracks/${trackId}/cover_chunks/${i}`);
+      if (!chunk) throw new Error('Фрагмент обложки не найден: ' + i);
+      parts.push(chunk);
+    }
+    return base64ToBlobUrl(chunksToBase64(parts), 'image/jpeg');
+  }
+
+  async function loadAudio(trackId, totalChunks) {
+    const parts = [];
+    for (let i = 0; i < totalChunks; i++) {
+      const chunk = await dbGet(`/tracks/${trackId}/audio_chunks/${i}`);
+      if (!chunk) throw new Error('Фрагмент аудио не найден: ' + i);
+      parts.push(chunk);
+    }
+    return base64ToBlobUrl(chunksToBase64(parts), 'audio/mpeg');
+  }
+
+  // ============================================================
+  // Загрузка трека
+  // ============================================================
+  async function uploadTrack() {
+    if (!currentUser) { showMsg('Сначала войдите', 'error'); return; }
+
+    const title = document.getElementById('trackTitle').value.trim();
+    const authors = document.getElementById('trackAuthors').value.trim();
+    const coauthorsRaw = document.getElementById('trackCoauthors').value.trim();
+    const audioInput = document.getElementById('audioFile');
+    const coverInput = document.getElementById('coverFile');
+
+    if (!title) { showMsg('Укажите название трека', 'error'); return; }
+    if (!authors) { showMsg('Укажите автора(ов)', 'error'); return; }
+    if (!audioInput.files.length) { showMsg('Выберите mp3-файл', 'error'); return; }
+
+    const audioFile = audioInput.files[0];
+    if (!audioFile.name.toLowerCase().endsWith('.mp3') && audioFile.type !== 'audio/mpeg') {
+      showMsg('Файл должен быть .mp3', 'error'); return;
+    }
+
+    const coauthors = coauthorsRaw
+      ? coauthorsRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+      : [];
+
+    const btn = document.getElementById('uploadBtn');
+    const progressWrap = document.getElementById('uploadProgressWrap');
+    const progressFill = document.getElementById('uploadProgressFill');
+    const statusEl = document.getElementById('uploadStatus');
+
+    btn.disabled = true;
+    progressWrap.style.display = 'block';
+    progressFill.style.width = '0%';
+    statusEl.textContent = 'Подготовка...';
+
+    try {
+      const trackId = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+
+      statusEl.textContent = 'Чтение аудиофайла...';
+      const audioChunks = await fileToChunks(audioFile, 64 * 1024);
+      progressFill.style.width = '10%';
+
+      let coverChunks = [];
+      if (coverInput.files.length) {
+        statusEl.textContent = 'Чтение обложки...';
+        coverChunks = await fileToChunks(coverInput.files[0], 32 * 1024);
+      }
+      progressFill.style.width = '20%';
+
+      statusEl.textContent = `Запись аудио (${audioChunks.length} фрагментов)...`;
+      for (let i = 0; i < audioChunks.length; i++) {
+        await dbPut(`/tracks/${trackId}/audio_chunks/${i}`, audioChunks[i].data);
+        progressFill.style.width = (20 + Math.round((i / audioChunks.length) * 50)) + '%';
+      }
+
+      if (coverChunks.length) {
+        statusEl.textContent = `Запись обложки (${coverChunks.length} фрагментов)...`;
+        for (let i = 0; i < coverChunks.length; i++) {
+          await dbPut(`/tracks/${trackId}/cover_chunks/${i}`, coverChunks[i].data);
+          progressFill.style.width = (70 + Math.round((i / coverChunks.length) * 20)) + '%';
+        }
+      }
+
+      progressFill.style.width = '95%';
+      statusEl.textContent = 'Сохранение метаданных...';
+      await dbPut(`/tracks/${trackId}/meta`, {
+        title,
+        authors,
+        coauthors: coauthors.length ? coauthors : null,
+        uploader: currentUser.email,
+        uploaderName: currentUser.name,
+        status: 'pending',
+        createdAt: Date.now(),
+        audioChunksCount: audioChunks.length,
+        coverChunksCount: coverChunks.length,
+        audioFileName: audioFile.name,
+        audioFileSize: audioFile.size,
+        coverFileName: coverInput.files.length ? coverInput.files[0].name : null,
+      });
+
+      progressFill.style.width = '100%';
+      statusEl.textContent = 'Готово! Трек отправлен на модерацию.';
+      showMsg('Трек успешно загружен и ожидает одобрения администратора.', 'success', 'uploadStatus', false);
+
+      document.getElementById('trackTitle').value = '';
+      document.getElementById('trackAuthors').value = '';
+      document.getElementById('trackCoauthors').value = '';
+      audioInput.value = '';
+      coverInput.value = '';
+      document.getElementById('audioFileName').textContent = '';
+      document.getElementById('coverFileName').textContent = '';
+
+      if (currentUser.isAdmin) await loadAdminLists();
+
+    } catch (e) {
+      console.error(e);
+      statusEl.textContent = 'Ошибка: ' + e.message;
+      showMsg('Ошибка загрузки: ' + e.message, 'error', 'uploadStatus', false);
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => { progressWrap.style.display = 'none'; }, 2500);
+    }
+  }
+
+  // ============================================================
+  // Админ
+  // ============================================================
+  async function loadAdminLists() {
+    if (!currentUser?.isAdmin) return;
+    await loadPending();
+    await loadApproved();
+  }
+
+  async function loadPending() {
+    const container = document.getElementById('pendingList');
+    container.innerHTML = '<div class="empty-state"><p>Загрузка...</p></div>';
+    try {
+      const tracks = await dbGet('/tracks');
+      if (!tracks) { container.innerHTML = emptyState('📭', 'Нет треков.'); return; }
+
+      const pending = Object.entries(tracks)
+        .filter(([id, t]) => (t.meta?.status === 'pending') || (!t.meta && t.status === 'pending'))
+        .map(([id, t]) => ({ id, ...(t.meta || t) }))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      if (!pending.length) { container.innerHTML = emptyState('✨', 'Нет треков на модерации.'); return; }
+
+      container.innerHTML = pending.map(t => `
+        <div class="track-item" style="flex-wrap:wrap; align-items:flex-start;">
+          <div class="track-info" style="flex:1 1 100%;">
+            <div class="track-title">${escapeHtml(t.title || 'Без названия')}</div>
+            <div class="track-meta">
+              Авторы: ${escapeHtml(t.authors || '—')}<br>
+              Загрузил: ${escapeHtml(t.uploaderName || t.uploader || '—')} ·
+              ${new Date(t.createdAt || 0).toLocaleString('ru-RU')}
+              ${t.coauthors ? '<br>Соавторы: ' + escapeHtml(t.coauthors.join(', ')) : ''}
+            </div>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="small success" data-approve="${t.id}">✅ Одобрить</button>
+              <button class="small danger" data-reject="${t.id}">❌ Отклонить</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => approveTrack(b.dataset.approve)));
+      container.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', () => rejectTrack(b.dataset.reject)));
+
+    } catch (e) {
+      container.innerHTML = `<div class="msg error"><span>⚠️</span><span>${escapeHtml(e.message)}</span></div>`;
+    }
+  }
+
+  async function loadApproved() {
+    const container = document.getElementById('approvedList');
+    container.innerHTML = '<div class="empty-state"><p>Загрузка...</p></div>';
+    try {
+      const tracks = await dbGet('/tracks');
+      if (!tracks) { container.innerHTML = emptyState('📭', 'Нет треков.'); return; }
+
+      const approved = Object.entries(tracks)
+        .filter(([id, t]) => (t.meta?.status === 'approved') || t.status === 'approved')
+        .map(([id, t]) => ({ id, ...(t.meta || t) }))
+        .sort((a, b) => (b.approvedAt || 0) - (a.approvedAt || 0));
+
+      if (!approved.length) { container.innerHTML = emptyState('📭', 'Нет одобренных треков.'); return; }
+
+      container.innerHTML = approved.map(t => `
+        <div class="track-item">
+          <div class="track-info">
+            <div class="track-title">${escapeHtml(t.title || 'Без названия')}</div>
+            <div class="track-meta">${escapeHtml(t.authors || '')} · загрузил ${escapeHtml(t.uploaderName || t.uploader || '—')}</div>
+          </div>
+          <button class="small danger" data-unapprove="${t.id}">Снять</button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-unapprove]').forEach(b => b.addEventListener('click', () => unapproveTrack(b.dataset.unapprove)));
+
+    } catch (e) {
+      container.innerHTML = `<div class="msg error"><span>⚠️</span><span>${escapeHtml(e.message)}</span></div>`;
+    }
+  }
+
+  async function approveTrack(trackId) {
+    try {
+      const meta = await dbGet(`/tracks/${trackId}/meta`);
+      if (!meta) { showMsg('Метаданные не найдены', 'error'); return; }
+      await dbPatch(`/tracks/${trackId}/meta`, {
+        status: 'approved',
+        approvedAt: Date.now(),
+        approvedBy: currentUser.email,
+      });
+      showMsg('Трек одобрен', 'success');
+      await loadAdminLists();
+      await loadRadio();
+    } catch (e) { showMsg('Ошибка: ' + e.message, 'error'); }
+  }
+
+  async function rejectTrack(trackId) {
+    if (!confirm('Отклонить и удалить трек?')) return;
+    try {
+      await dbDelete(`/tracks/${trackId}`);
+      showMsg('Трек отклонён и удалён', 'info');
+      await loadAdminLists();
+    } catch (e) { showMsg('Ошибка: ' + e.message, 'error'); }
+  }
+
+  async function unapproveTrack(trackId) {
+    if (!confirm('Снять трек с публикации?')) return;
+    try {
+      await dbPatch(`/tracks/${trackId}/meta`, { status: 'pending', approvedAt: null });
+      showMsg('Трек снят с публикации', 'info');
+      await loadAdminLists();
+      await loadRadio();
+    } catch (e) { showMsg('Ошибка: ' + e.message, 'error'); }
+  }
+
+  // ============================================================
+  // Вкладки
+  // ============================================================
+  function switchTab(name) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    const tab = document.getElementById('tab-' + name);
+    if (tab) tab.classList.remove('hidden');
+    const btn = document.querySelector(`.tabs button[data-tab="${name}"]`);
+    if (btn) btn.classList.add('active');
+    if (name === 'radio') loadRadio();
+    if (name === 'admin' && currentUser?.isAdmin) loadAdminLists();
+  }
+
+  // ============================================================
+  // Инициализация
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // Тема
+    initTheme();
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+    // Вход/регистрация
+    document.getElementById('loginBtn').addEventListener('click', login);
+    document.getElementById('registerBtn').addEventListener('click', register);
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('tabLogin').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('tabRegister').addEventListener('click', () => switchAuthTab('register'));
+    document.getElementById('toRegisterLink').addEventListener('click', e => { e.preventDefault(); switchAuthTab('register'); });
+    document.getElementById('toLoginLink').addEventListener('click', e => { e.preventDefault(); switchAuthTab('login'); });
+
+    // Enter в полях входа
+    ['loginEmail', 'loginPassword'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    });
+    ['regName', 'regEmail', 'regPassword', 'regPassword2'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
+    });
+
+    // Загрузка
+    document.getElementById('uploadBtn').addEventListener('click', uploadTrack);
+
+    // Отображение имён файлов
+    document.getElementById('audioFile').addEventListener('change', e => {
+      document.getElementById('audioFileName').textContent = e.target.files[0]?.name || '';
+    });
+    document.getElementById('coverFile').addEventListener('change', e => {
+      document.getElementById('coverFileName').textContent = e.target.files[0]?.name || '';
+    });
+
+    // Вкладки
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ПРОВЕРКА СЕССИИ ПРИ ЗАГРУЗКЕ
+    restoreSession();
+  });
+</script>
+</body>
+</html>
